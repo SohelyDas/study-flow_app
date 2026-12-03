@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Italic Sweep Scroll Text Demo</title>
+  <link rel="stylesheet" href="italic-sweep-scroll-text.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .demo-intro {
+      padding: 3rem 1.5rem;
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .demo-intro h1 {
+      font-size: 2.25rem;
+      margin-bottom: 0.75rem;
+    }
+    .demo-intro p {
+      color: #64748b;
+      font-size: 1.1rem;
+      line-height: 1.6;
+    }
+    .section-label {
+      display: inline-block;
+      margin-top: 1rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .scroll-hint {
+      margin-top: 2rem;
+      font-size: 0.95rem;
+      color: #6366f1;
+      font-weight: 500;
+    }
+    .footer-spacer {
+      height: 60vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f1f5f9;
+      color: #64748b;
+      font-size: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Section 1: Intro -->
+  <div class="demo-intro">
+    <span class="section-label">Mode 1: Autoplay (Hero / Banner)</span>
+    <h1>StudyFlow Statement</h1>
+    <p>This mode plays continuously in a loop without requiring scrolling.</p>
+  </div>
+
+  <!-- Autoplay Container -->
+  <div id="autoplay-container"></div>
+
+  <!-- Section 2: Scroll-Driven Section -->
+  <div class="demo-intro" style="padding-top: 5rem;">
+    <span class="section-label">Mode 2: Scroll-Driven</span>
+    <h2>Scroll Down to Play Timeline</h2>
+    <p>Words rise into place, emphasize into italic letter-by-letter, open shape marks, and lift away.</p>
+    <div class="scroll-hint">↓ Scroll down slowly ↓</div>
+  </div>
+
+  <!-- Scroll-Driven Container -->
+  <div id="scroll-container"></div>
+
+  <div class="footer-spacer">
+    <span>Reached end of page</span>
+  </div>
+
+  <script src="italic-sweep-scroll-text.js"></script>
+  <script>
+    // 1. Autoplay banner for the hero (autoPlay: 7 seconds per cycle)
+    new ItalicSweepScrollText('#autoplay-container', {
+      text: "A focused student [] only *achieves greatness* when they [] take action every day.",
+      autoPlay: 7,
+      height: "450px"
+    });
+
+    // 2. Scroll-driven statement
+    new ItalicSweepScrollText('#scroll-container', {
+      text: "A page [] only *comes alive* when someone takes the time to [] scroll it.",
+      scrollLength: "300svh",
+      height: "100svh",
+      exit: true,
+      sweep: true
+    });
+  </script>
+</body>
+</html>

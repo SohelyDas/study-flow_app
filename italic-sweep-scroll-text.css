@@ -1,0 +1,116 @@
+/* Italic Sweep Scroll Text - Vanilla CSS */
+@import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,450;1,6..72,450&display=swap');
+
+:root {
+  --color-foreground: #1e293b;
+  --color-background: #ffffff;
+}
+
+.ist-root {
+  position: relative;
+  width: 100%;
+}
+
+.ist-stage {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 clamp(20px, 5vw, 72px);
+  overflow: hidden;
+}
+
+.ist-p {
+  position: relative;
+  margin: 0;
+  width: 11em;
+  max-width: 100%;
+  font-family: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  font-size: clamp(30px, 6vw, 116px);
+  line-height: 0.96;
+  letter-spacing: -0.022em;
+  font-weight: 450;
+  font-kerning: normal;
+  font-variation-settings: 'opsz' 18;
+  text-align: center;
+  color: color-mix(in oklab, var(--color-foreground, #111) 82%, var(--color-background, #fff));
+}
+
+.ist-p[data-align="left"] {
+  text-align: left;
+}
+
+.ist-line {
+  display: block;
+  white-space: nowrap;
+}
+
+.ist-root[data-flow] .ist-line {
+  display: inline;
+  white-space: normal;
+}
+
+.ist-br {
+  display: none;
+}
+
+.ist-root[data-flow] .ist-br {
+  display: inline;
+}
+
+.ist-t {
+  display: inline-block;
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+
+.ist-i {
+  font-style: italic;
+}
+
+.ist-slot {
+  display: inline-flex;
+  align-items: stretch;
+  justify-content: center;
+  height: 0.66em;
+  vertical-align: baseline;
+}
+
+.ist-pc {
+  display: block;
+  flex: none;
+  background: currentColor;
+}
+
+.ist-sp {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  white-space: pre;
+  pointer-events: none;
+}
+
+.ist-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ist-root {
+    height: auto !important;
+  }
+  .ist-t {
+    will-change: auto;
+  }
+}

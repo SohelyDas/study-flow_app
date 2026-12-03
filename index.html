@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StudyFlow — Smart Student Planner & Productivity Companion</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="italic-sweep-scroll-text.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script src="https://accounts.google.com/gsi/client" defer></script>
+</head>
+<body>
+
+<!-- ==========================================================================
+     LANDING / SPLASH SCREEN
+     ========================================================================== -->
+<div id="splash-screen" class="splash">
+  <nav class="splash-nav">
+    <div class="splash-logo">
+      <div class="splash-logo-mark"><i class="fa fa-graduation-cap"></i></div>
+      <span>StudyFlow</span>
+    </div>
+    <!-- Guest nav buttons (when logged out) -->
+    <div class="splash-nav-auth" id="splash-nav-guest">
+      <button class="btn-secondary" onclick="openAuthModal('login')" style="font-size:0.9rem; padding:0.6rem 1.15rem;">
+        <i class="fa fa-right-to-bracket"></i>
+        <span>Log In</span>
+      </button>
+      <button class="btn-primary" onclick="openAuthModal('register')" style="font-size:0.9rem; padding:0.6rem 1.25rem;">
+        <i class="fa fa-user-plus"></i>
+        <span>Create Account</span>
+      </button>
+    </div>
+    <!-- Logged-in user nav buttons -->
+    <div class="splash-nav-auth hidden" id="splash-nav-user">
+      <button class="btn-secondary" onclick="goToApp()" style="font-size:0.9rem; padding:0.6rem 1.15rem;">
+        <i class="fa fa-gauge"></i>
+        <span id="nav-user-greeting">Go to Dashboard</span>
+      </button>
+      <button class="btn-secondary" onclick="logout()" style="font-size:0.9rem; padding:0.6rem 1rem; color:var(--coral); border-color:var(--coral-border);" title="Log Out">
+        <i class="fa fa-right-from-bracket"></i>
+        <span>Log Out</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="splash-container">
+    <div class="splash-badge">
+      <span>Designed for School & College Students</span>
+    </div>
+    
+    <div id="splash-hero-text" class="splash-hero-text" aria-label="Plan your studies with confidence and clarity"></div>
+    
+    <p class="splash-sub">
+      Organize your subjects, track upcoming deadlines, schedule focused study blocks, and build consistent daily habits — all in one.
+    </p>
+
+    <!-- Feature Preview Cards -->
+    <div class="splash-preview-grid">
+      <div class="splash-card card-mint">
+        <div class="splash-card-icon"><i class="fa fa-bullseye"></i></div>
+        <h4>Clear Goal Tracking</h4>
+        <p>Break down big exams and syllabus topics into realistic, measurable targets with real-time progress bars.</p>
+      </div>
+
+      <div class="splash-card card-coral">
+        <div class="splash-card-icon"><i class="fa fa-calendar-days"></i></div>
+        <h4>Flexible Timetables</h4>
+        <p>Switch seamlessly between Day, Week, and Month views to organize your lectures, revisions, and breaks.</p>
+      </div>
+
+      <div class="splash-card card-yellow">
+        <div class="splash-card-icon"><i class="fa fa-bell"></i></div>
+        <h4>Gentle Reminders</h4>
+        <p>Stay ahead of assignment deadlines and revision timings with custom daily or weekly browser notifications.</p>
+      </div>
+    </div>
+
+    <!-- Stats Ribbon -->
+    <div class="splash-stats">
+      <div class="splash-stat-item">
+        <i class="fa fa-shield-halved"></i>
+        <span>Stored Locally</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="splash-stat-item">
+        <i class="fa fa-bolt"></i>
+        <span>Fast, Lightweight</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="splash-stat-item">
+        <i class="fa fa-gift"></i>
+        <span>Completely Free</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     APP SHELL
+     ========================================================================== -->
+<div id="app" class="app hidden">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <i class="fa fa-book-open"></i>
+      </div>
+      <span class="sidebar-brand-name">StudyFlow</span>
+    </div>
+
+    <div class="profile-mini" id="profile-mini" onclick="navigate('profile')" title="View Profile">
+      <div class="avatar" id="sidebar-avatar">?</div>
+      <div class="profile-mini-info">
+        <div class="profile-mini-name" id="sidebar-name">Student</div>
+        <div class="profile-mini-class" id="sidebar-class">Set up your profile</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <a class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+        <i class="fa fa-house"></i><span>Dashboard</span>
+      </a>
+      <a class="nav-item" data-page="goals" onclick="navigate('goals')">
+        <i class="fa fa-bullseye"></i><span>My Goals</span>
+      </a>
+      <a class="nav-item" data-page="planner" onclick="navigate('planner')">
+        <i class="fa fa-calendar-days"></i><span>Study Planner</span>
+      </a>
+      <a class="nav-item" data-page="tasks" onclick="navigate('tasks')">
+        <i class="fa fa-list-check"></i><span>Tasks</span>
+      </a>
+      <a class="nav-item" data-page="reminders" onclick="navigate('reminders')">
+        <i class="fa fa-bell"></i><span>Reminders</span>
+      </a>
+      <a class="nav-item" data-page="profile" onclick="navigate('profile')">
+        <i class="fa fa-user"></i><span>My Profile</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="streak-box">
+        <span class="streak-fire">🔥</span>
+        <div>
+          <div class="streak-num" id="streak-num">0</div>
+          <div class="streak-label">Day Streak</div>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="logout()">
+        <i class="fa fa-right-from-bracket"></i> Log Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- Mobile Top Bar -->
+  <div class="mobile-topbar">
+    <div style="display:flex; align-items:center; gap:0.4rem;">
+      <button class="hamburger" onclick="toggleSidebar()" aria-label="Open Navigation"><i class="fa fa-bars"></i></button>
+      <button class="mobile-back-btn hidden" id="mobile-back-btn" onclick="goBack()" aria-label="Previous Page" title="Previous Page">
+        <i class="fa fa-arrow-left"></i>
+      </button>
+    </div>
+    <div class="mobile-brand">
+      <div class="sidebar-logo" style="width:28px; height:28px; font-size:0.8rem;"><i class="fa fa-book-open"></i></div>
+      <span>StudyFlow</span>
+    </div>
+    <div class="avatar small" id="mobile-avatar" onclick="navigate('profile')">?</div>
+  </div>
+
+  <!-- Main Content Area -->
+  <main class="main-content">
+
+    <!-- ===== DASHBOARD ===== -->
+    <section id="page-dashboard" class="page active">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title" id="greeting">Good Morning! 👋</h2>
+          <p class="page-sub">Here is your daily study snapshot and weekly progress overview.</p>
+        </div>
+        <div class="date-badge" id="today-date">
+          <i class="fa fa-calendar-day"></i>
+          <span>Loading date...</span>
+        </div>
+      </div>
+
+      <!-- 4 Strategic Stat Cards -->
+      <div class="stats-grid">
+        <div class="stat-card accent-mint">
+          <div class="stat-card-top">
+            <div class="stat-card-icon"><i class="fa fa-bullseye"></i></div>
+            <span class="stat-card-badge">Target</span>
+          </div>
+          <div class="stat-card-num" id="stat-goals">0</div>
+          <div class="stat-card-label">Active Goals</div>
+        </div>
+
+        <div class="stat-card accent-blue">
+          <div class="stat-card-top">
+            <div class="stat-card-icon"><i class="fa fa-list-check"></i></div>
+            <span class="stat-card-badge">Today</span>
+          </div>
+          <div class="stat-card-num" id="stat-tasks">0</div>
+          <div class="stat-card-label">Tasks Scheduled</div>
+        </div>
+
+        <div class="stat-card accent-coral">
+          <div class="stat-card-top">
+            <div class="stat-card-icon"><i class="fa fa-circle-check"></i></div>
+            <span class="stat-card-badge">Completed</span>
+          </div>
+          <div class="stat-card-num" id="stat-done">0</div>
+          <div class="stat-card-label">Tasks Done Today</div>
+        </div>
+
+        <div class="stat-card accent-yellow">
+          <div class="stat-card-top">
+            <div class="stat-card-icon"><i class="fa fa-clock"></i></div>
+            <span class="stat-card-badge">Study Time</span>
+          </div>
+          <div class="stat-card-num" id="stat-hours">0h</div>
+          <div class="stat-card-label">Hours Logged Today</div>
+        </div>
+      </div>
+
+      <!-- Weekly Study Overview Visual Chart -->
+      <div class="card weekly-chart-card">
+        <div class="card-header">
+          <div>
+            <h3>Weekly Study Overview</h3>
+            <p style="font-size:0.85rem; color:var(--text-secondary); margin-top:0.2rem;">Hours planned across the current week</p>
+          </div>
+          <div class="chart-header-stats">
+            <div class="chart-header-stat">
+              <span class="chart-dot blue"></span>
+              <span>Study Hours</span>
+            </div>
+            <div class="chart-header-stat">
+              <span class="chart-dot target"></span>
+              <span>Daily Target</span>
+            </div>
+            <button class="btn-mini" onclick="navigate('planner')">Go to Planner →</button>
+          </div>
+        </div>
+        <div id="weekly-chart-bars" class="weekly-bars-container">
+          <!-- Dynamically populated by renderWeeklyChart() -->
+        </div>
+      </div>
+
+      <!-- Side-by-Side: Today's Tasks & Active Goals -->
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3>Today's Tasks</h3>
+            <div style="display:flex; gap:0.5rem; align-items:center;">
+              <button class="btn-mini" onclick="openModal('task-modal')"><i class="fa fa-plus"></i> Add</button>
+              <button class="btn-mini" onclick="navigate('tasks')">See All</button>
+            </div>
+          </div>
+          <div id="dash-tasks-list" class="task-mini-list">
+            <div class="empty-state-small">No tasks planned for today. <a onclick="openModal('task-modal')">Add your first task →</a></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Active Goals Progress</h3>
+            <div style="display:flex; gap:0.5rem; align-items:center;">
+              <button class="btn-mini" onclick="openModal('goal-modal')"><i class="fa fa-plus"></i> New</button>
+              <button class="btn-mini" onclick="navigate('goals')">See All</button>
+            </div>
+          </div>
+          <div id="dash-goals-list" class="goal-mini-list">
+            <div class="empty-state-small">No active goals set yet. <a onclick="openModal('goal-modal')">Set a study goal →</a></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Motivation Card -->
+      <div class="motivational-card">
+        <div class="quote-icon-badge">
+          <i class="fa fa-quote-left"></i>
+        </div>
+        <div class="quote-body">
+          <div class="quote-label">Daily Inspiration</div>
+          <p class="quote-text" id="daily-quote">Success is the sum of small efforts repeated day in and day out.</p>
+          <span class="quote-author" id="quote-author">— Robert Collier</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PROFILE SETUP ===== -->
+    <section id="page-profile" class="page">
+      <button class="btn-back-nav" onclick="goBack()" aria-label="Previous Page"><i class="fa fa-arrow-left"></i> <span>Previous</span></button>
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">My Profile</h2>
+          <p class="page-sub">Personalize your study experience and set daily study targets.</p>
+        </div>
+      </div>
+
+      <div class="card profile-card">
+        <div class="avatar-upload-area">
+          <div class="avatar large" id="profile-avatar-big">?</div>
+          <div class="avatar-name-display" id="avatar-name-display">Student Name</div>
+          <div class="avatar-sub-display" id="avatar-sub-display">StudyFlow Student</div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" id="p-name"oninput="updateAvatarPreview()"/>
+          </div>
+
+          <div class="form-group">
+            <label>Institution Type *</label>
+            <select id="p-type" onchange="toggleEducationFields()">
+              <option value="">— Select Type —</option>
+              <option value="school">School</option>
+              <option value="college">College / University</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="f-institution">
+            <label>School / College Name</label>
+            <input type="text" id="p-institution" />
+          </div>
+
+          <div class="form-group hidden" id="f-class">
+            <label>Class / Grade</label>
+            <select id="p-class">
+              <option value="">— Select Class —</option>
+              <option>Class 6</option><option>Class 7</option><option>Class 8</option>
+              <option>Class 9</option><option>Class 10</option><option>Class 11</option><option>Class 12</option>
+            </select>
+          </div>
+
+          <div class="form-group hidden" id="f-semester">
+            <label>Current Semester</label>
+            <select id="p-semester">
+              <option value="">— Select Semester —</option>
+              <option>Semester 1</option><option>Semester 2</option><option>Semester 3</option>
+              <option>Semester 4</option><option>Semester 5</option><option>Semester 6</option>
+              <option>Semester 7</option><option>Semester 8</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Major / Stream / Department</label>
+            <input type="text" id="p-dept"/>
+          </div>
+
+          <div class="form-group">
+            <label>Primary Academic Goal</label>
+            <input type="text" id="p-goal-text" />
+          </div>
+
+          <div class="form-group">
+            <label>Daily Study Target (hours)</label>
+            <input type="number" id="p-hours" min="1" max="16" step="0.5" />
+          </div>
+        </div>
+
+        <div style="display:flex; gap:1rem; margin-top:1.5rem; flex-wrap:wrap;">
+          <button class="btn-primary" style="flex:1;" onclick="saveProfile()">
+            <i class="fa fa-check"></i>
+            <span>Save Profile Details</span>
+          </button>
+          <button class="btn-secondary" style="color:var(--coral); border-color:var(--coral-border);" onclick="logout()">
+            <i class="fa fa-right-from-bracket"></i>
+            <span>Log Out</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== GOALS ===== -->
+    <section id="page-goals" class="page">
+      <button class="btn-back-nav" onclick="goBack()" aria-label="Previous Page"><i class="fa fa-arrow-left"></i> <span>Previous</span></button>
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">My Goals</h2>
+          <p class="page-sub">Track syllabus completion, major exams and study milestones.</p>
+        </div>
+        <button class="btn-primary" onclick="openModal('goal-modal')">
+          <i class="fa fa-plus"></i>
+          <span>New Goal</span>
+        </button>
+      </div>
+
+      <div id="goals-list" class="goals-grid">
+        <div class="empty-state">
+          <div class="empty-icon">🎯</div>
+          <h4>No study goals set yet</h4>
+          <p>Create your first goal to break down subjects into clear, trackable milestones.</p>
+          <button class="btn-primary" style="margin-top:1.25rem;" onclick="openModal('goal-modal')">
+            <i class="fa fa-plus"></i> Set First Goal
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PLANNER ===== -->
+    <section id="page-planner" class="page">
+      <button class="btn-back-nav" onclick="goBack()" aria-label="Previous Page"><i class="fa fa-arrow-left"></i> <span>Previous</span></button>
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">Study Planner</h2>
+          <p class="page-sub">Map out your study blocks, revisions, practice tests and breaks.</p>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.85rem; flex-wrap:wrap;">
+          <div class="planner-tabs">
+            <button class="tab-btn active" onclick="switchPlannerTab('day', this)">Day</button>
+            <button class="tab-btn" onclick="switchPlannerTab('week', this)">Week</button>
+            <button class="tab-btn" onclick="switchPlannerTab('month', this)">Month</button>
+          </div>
+          <button class="btn-primary" onclick="openModal('session-modal')">
+            <i class="fa fa-plus"></i>
+            <span>Add Session</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Day View -->
+      <div id="planner-day" class="planner-view active-view">
+        <div class="day-schedule" id="day-schedule">
+          <div class="empty-state">
+            <div class="empty-icon">📅</div>
+            <h4>No sessions scheduled today</h4>
+            <p>Schedule your study sessions, revision hours, and practice blocks to stay focused.</p>
+            <button class="btn-primary" style="margin-top:1.25rem;" onclick="openModal('session-modal')">
+              <i class="fa fa-plus"></i> Plan a Session
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Week View -->
+      <div id="planner-week" class="planner-view">
+        <div class="week-grid" id="week-grid"></div>
+      </div>
+
+      <!-- Month View -->
+      <div id="planner-month" class="planner-view">
+        <div class="month-calendar" id="month-calendar"></div>
+      </div>
+    </section>
+
+    <!-- ===== TASKS ===== -->
+    <section id="page-tasks" class="page">
+      <button class="btn-back-nav" onclick="goBack()" aria-label="Previous Page"><i class="fa fa-arrow-left"></i> <span>Previous</span></button>
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">Tasks & Assignments</h2>
+          <p class="page-sub">Keep track of problem sets, homework, readings and pending to-dos.</p>
+        </div>
+        <button class="btn-primary" onclick="openModal('task-modal')">
+          <i class="fa fa-plus"></i>
+          <span>New Task</span>
+        </button>
+      </div>
+
+      <div class="task-filters">
+        <button class="filter-btn active" onclick="filterTasks('all', this)">All Tasks</button>
+        <button class="filter-btn" onclick="filterTasks('pending', this)">Pending</button>
+        <button class="filter-btn" onclick="filterTasks('done', this)">Completed</button>
+        <button class="filter-btn" onclick="filterTasks('high', this)">🔴 High Priority</button>
+        <button class="filter-btn" onclick="filterTasks('medium', this)">🟡 Medium Priority</button>
+        <button class="filter-btn" onclick="filterTasks('low', this)">🟢 Low Priority</button>
+      </div>
+
+      <div id="tasks-list" class="tasks-container">
+        <div class="empty-state">
+          <div class="empty-icon">✅</div>
+          <h4>All caught up!</h4>
+          <p>You have no pending tasks. Add a new task or assignment to stay on top of your work.</p>
+          <button class="btn-primary" style="margin-top:1.25rem;" onclick="openModal('task-modal')">
+            <i class="fa fa-plus"></i> Add New Task
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== REMINDERS ===== -->
+    <section id="page-reminders" class="page">
+      <button class="btn-back-nav" onclick="goBack()" aria-label="Previous Page"><i class="fa fa-arrow-left"></i> <span>Previous</span></button>
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">Reminders</h2>
+          <p class="page-sub">Set browser notifications for study sessions, tests and submission deadlines.</p>
+        </div>
+        <button class="btn-primary" onclick="openModal('reminder-modal')">
+          <i class="fa fa-plus"></i>
+          <span>New Reminder</span>
+        </button>
+      </div>
+
+      <div id="reminders-list" class="reminders-container">
+        <div class="empty-state">
+          <div class="empty-icon">🔔</div>
+          <h4>No reminders scheduled</h4>
+          <p>Set timed reminders to ensure you never miss study sessions or crucial deadlines.</p>
+          <button class="btn-primary" style="margin-top:1.25rem;" onclick="openModal('reminder-modal')">
+            <i class="fa fa-plus"></i> Set a Reminder
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ==========================================================================
+     MODALS
+     ========================================================================== -->
+
+<!-- Authentication Modal (Log In / Create Account) -->
+<div id="auth-modal" class="modal-overlay hidden" onclick="closeModalOutside(event,'auth-modal')">
+  <div class="modal login-modal">
+    <div class="modal-header">
+      <div>
+        <h3 id="auth-modal-title">Welcome back to StudyFlow</h3>
+        <p id="auth-modal-subtitle" class="auth-modal-subtitle">Sign in to continue your study plan.</p>
+      </div>
+      <button onclick="closeModal('auth-modal')" aria-label="Close modal"><i class="fa fa-xmark"></i></button>
+    </div>
+    
+    <div class="modal-body">
+      <!-- Tabs: Log In vs Create Account -->
+      <div class="auth-tabs" role="tablist" aria-label="Account options">
+        <button type="button" role="tab" aria-selected="true" aria-controls="auth-pane-login" class="auth-tab-btn active" id="tab-btn-login" onclick="switchAuthTab('login')">
+          <i class="fa fa-right-to-bracket"></i>
+          <span>Log In</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="auth-pane-register" class="auth-tab-btn" id="tab-btn-register" onclick="switchAuthTab('register')">
+          <i class="fa fa-user-plus"></i>
+          <span>Create Account</span>
+        </button>
+      </div>
+
+      <!-- Alert / Error message display -->
+      <div id="auth-alert" class="auth-alert hidden" role="alert" aria-live="polite"></div>
+
+      <!-- TAB 1: LOG IN -->
+      <div id="auth-pane-login" class="auth-pane active" role="tabpanel" aria-labelledby="tab-btn-login">
+        <!-- Google Sign-In -->
+        <div class="login-primary" style="margin-bottom:1.1rem;">
+          <p>Sign in securely with your Google account</p>
+          <div id="google-signin-login" class="google-signin-container" role="group" aria-label="Sign in with Google"></div>
+        </div>
+
+        <div class="login-divider"><span>or log in with email</span></div>
+
+        <form id="form-login" onsubmit="event.preventDefault(); submitEmailLogin();">
+          <div class="form-group">
+            <label for="login-email">Email Address *</label>
+            <input type="email" id="login-email" autocomplete="email" required />
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Password *</label>
+            <div class="password-input-wrap">
+              <input type="password" id="login-password" autocomplete="current-password" required />
+              <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('login-password', this)" aria-label="Show password">
+                <i class="fa fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="auth-login-options">
+            <label class="auth-remember">
+              <input type="checkbox" id="login-remember" checked />
+              <span>Remember me</span>
+            </label>
+            <button type="button" class="auth-forgot-link" onclick="openForgotPassword()">Forgot password?</button>
+          </div>
+          <button type="submit" class="btn-primary auth-submit-btn" id="btn-submit-login">
+            <i class="fa fa-right-to-bracket" aria-hidden="true"></i>
+            <span>Log In</span>
+          </button>
+        </form>
+        <p class="auth-form-switch">New to StudyFlow? <button type="button" onclick="switchAuthTab('register')">Create an account</button></p>
+      </div>
+
+      <!-- TAB 2: CREATE ACCOUNT -->
+      <div id="auth-pane-register" class="auth-pane" role="tabpanel" aria-labelledby="tab-btn-register">
+        <!-- Google Sign-Up -->
+        <div class="login-primary" style="margin-bottom:1.1rem;">
+          <div id="google-signin-register" class="google-signin-container" role="group" aria-label="Sign up with Google"></div>
+        </div>
+
+        <div class="login-divider"><span>or create account with email</span></div>
+
+        <form id="form-register" onsubmit="event.preventDefault(); submitEmailRegister();">
+          <div class="form-group">
+            <label for="register-name">Full Name *</label>
+            <input type="text" id="register-name" autocomplete="name" required />
+          </div>
+
+          <div class="form-group">
+            <label for="register-email">Email Address *</label>
+            <input type="email" id="register-email"  autocomplete="email" required />
+          </div>
+
+          <div class="form-group">
+            <label for="register-password">Create Password *</label>
+            <div class="password-input-wrap">
+              <input type="password" id="register-password"  autocomplete="new-password" minlength="6" required />
+              <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('register-password', this)" aria-label="Show password">
+                <i class="fa fa-eye"></i>
+              </button>
+            </div>
+            <span style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem; display:block;">Minimum 6 characters</span>
+          </div>
+
+          <div class="form-row auth-form-row">
+            <div class="form-group">
+              <label for="register-type">Student Type</label>
+              <select id="register-type">
+                <option value="college" selected>College / University</option>
+                <option value="school">School</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="register-inst">Institution (Optional)</label>
+              <input type="text" id="register-inst" />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary auth-submit-btn" id="btn-submit-register">
+            <i class="fa fa-user-plus" aria-hidden="true"></i>
+            <span>Create Account</span>
+          </button>
+        </form>
+        <p class="auth-form-switch">Already have an account? <button type="button" onclick="switchAuthTab('login')">Log in</button></p>
+      </div>
+
+      <form id="forgot-password-form" class="hidden" onsubmit="event.preventDefault(); submitForgotPassword();">
+        <p>Enter the email address for your account. If it exists, we’ll email you a secure reset link.</p>
+        <div class="form-group">
+          <label for="forgot-password-email">Email Address *</label>
+          <input type="email" id="forgot-password-email" autocomplete="email" required />
+        </div>
+        <button type="submit" class="btn-primary auth-submit-btn" id="btn-submit-forgot-password">
+          <span>Send reset link</span>
+        </button>
+        <p class="auth-form-switch"><button type="button" onclick="switchAuthTab('login')">Back to log in</button></p>
+      </form>
+
+      <form id="reset-password-form" class="hidden" onsubmit="event.preventDefault(); submitResetPassword();">
+        <p>Choose a new password for your account.</p>
+        <div class="form-group">
+          <label for="reset-password">New Password *</label>
+          <input type="password" id="reset-password" autocomplete="new-password" minlength="6" required />
+        </div>
+        <div class="form-group">
+          <label for="reset-password-confirm">Confirm New Password *</label>
+          <input type="password" id="reset-password-confirm" autocomplete="new-password" minlength="6" required />
+        </div>
+        <button type="submit" class="btn-primary auth-submit-btn" id="btn-submit-reset-password">
+          <span>Set new password</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Goal Modal -->
+<div id="goal-modal" class="modal-overlay hidden" onclick="closeModalOutside(event,'goal-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>New Study Goal</h3>
+      <button onclick="closeModal('goal-modal')" aria-label="Close modal"><i class="fa fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Goal Title *</label>
+        <input type="text" id="g-title" placeholder="e.g. Master Organic Chemistry Chapter 1-4"/>
+      </div>
+      <div class="form-group">
+        <label>Subject / Course</label>
+        <input type="text" id="g-subject" placeholder="e.g. Chemistry, Advanced Calculus"/>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Target Date</label>
+          <input type="date" id="g-date"/>
+        </div>
+        <div class="form-group">
+          <label>Target Daily Hours</label>
+          <input type="number" id="g-hours" min="0.5" max="12" step="0.5" placeholder="e.g. 2"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Priority Level</label>
+        <select id="g-priority">
+          <option value="high">🔴 High Priority</option>
+          <option value="medium" selected>🟡 Medium Priority</option>
+          <option value="low">🟢 Low Priority</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Notes / Milestones</label>
+        <textarea id="g-notes" placeholder="What key topics or outcomes are needed to complete this goal?" rows="3"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('goal-modal')">Cancel</button>
+      <button class="btn-primary" onclick="addGoal()">Create Goal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Task Modal -->
+<div id="task-modal" class="modal-overlay hidden" onclick="closeModalOutside(event,'task-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>New Task</h3>
+      <button onclick="closeModal('task-modal')" aria-label="Close modal"><i class="fa fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Task Description *</label>
+        <input type="text" id="t-name" placeholder="e.g. Complete Problem Set 3 (Questions 1 to 15)"/>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Subject</label>
+          <input type="text" id="t-subject" placeholder="e.g. Mathematics"/>
+        </div>
+        <div class="form-group">
+          <label>Due Date</label>
+          <input type="date" id="t-date"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Priority</label>
+          <select id="t-priority">
+            <option value="high">🔴 High Priority</option>
+            <option value="medium" selected>🟡 Medium Priority</option>
+            <option value="low">🟢 Low Priority</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Estimated Time (mins)</label>
+          <input type="number" id="t-time" min="5" step="5" placeholder="e.g. 45"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea id="t-notes" placeholder="Any specific requirements or formulas to reference..." rows="2"></textarea>
+      </div>
+      <div class="form-group toggle-row">
+        <label style="cursor:pointer;" for="t-reminder-toggle">Set a Reminder notification for this task?</label>
+        <label class="toggle">
+          <input type="checkbox" id="t-reminder-toggle" onchange="toggleTaskReminder()"/>
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div id="t-reminder-time-field" class="form-group hidden">
+        <label>Reminder Time</label>
+        <input type="time" id="t-reminder-time"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('task-modal')">Cancel</button>
+      <button class="btn-primary" onclick="addTask()">Add Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- Session Modal -->
+<div id="session-modal" class="modal-overlay hidden" onclick="closeModalOutside(event,'session-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Plan Study Session</h3>
+      <button onclick="closeModal('session-modal')" aria-label="Close modal"><i class="fa fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Session Title *</label>
+        <input type="text" id="s-title" placeholder="e.g. Physics Thermodynamics Problem Solving"/>
+      </div>
+      <div class="form-group">
+        <label>Subject</label>
+        <input type="text" id="s-subject" placeholder="e.g. Physics"/>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="s-date"/>
+        </div>
+        <div class="form-group">
+          <label>Start Time</label>
+          <input type="time" id="s-start"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>End Time</label>
+          <input type="time" id="s-end"/>
+        </div>
+        <div class="form-group">
+          <label>Session Type</label>
+          <select id="s-type">
+            <option value="study">📖 Deep Study</option>
+            <option value="revision">🔁 Revision</option>
+            <option value="practice">✏️ Practice / Homework</option>
+            <option value="exam">📝 Mock Exam</option>
+            <option value="break">☕ Rest & Recharge</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Notes / Topics to cover</label>
+        <textarea id="s-notes" placeholder="Key concepts, page numbers, or formulas..." rows="2"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('session-modal')">Cancel</button>
+      <button class="btn-primary" onclick="addSession()">Schedule Session</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reminder Modal -->
+<div id="reminder-modal" class="modal-overlay hidden" onclick="closeModalOutside(event,'reminder-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>New Reminder</h3>
+      <button onclick="closeModal('reminder-modal')" aria-label="Close modal"><i class="fa fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Reminder Title *</label>
+        <input type="text" id="r-title" placeholder="e.g. Revise Computer Networks formulas"/>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="r-date"/>
+        </div>
+        <div class="form-group">
+          <label>Time *</label>
+          <input type="time" id="r-time"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Repeat Frequency</label>
+        <select id="r-repeat">
+          <option value="none">One-time only</option>
+          <option value="daily">Every day</option>
+          <option value="weekly">Once a week</option>
+          <option value="weekdays">Weekdays only (Mon - Fri)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Notes / Message</label>
+        <textarea id="r-note" rows="2" placeholder="Optional details or reminder prompt..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('reminder-modal')">Cancel</button>
+      <button class="btn-primary" onclick="addReminder()">Set Reminder</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="italic-sweep-scroll-text.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

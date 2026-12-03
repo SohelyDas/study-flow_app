@@ -1,0 +1,30 @@
+{
+  "name": "study-planner-app",
+  "version": "1.0.0",
+  "description": "StudyFlow — Smart Student Planner & Productivity Companion",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "doctor": "node scripts/doctor.js"
+  },
+  "keywords": [
+    "student",
+    "planner",
+    "productivity",
+    "study"
+  ],
+  "author": "Sohely",
+  "license": "ISC",
+  "dependencies": {
+    "nodemailer": "^10.6.3",
+    "pg": "^8.23.1"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3"
+  }
+}
