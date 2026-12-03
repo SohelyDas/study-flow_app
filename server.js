@@ -9,6 +9,8 @@ const fs = require('fs');
 const path = require('path');
 const { createAuthApi } = require('./lib/auth-api');
 const { createJsonStore } = require('./lib/json-store');
+const { Pool } = require('pg');
+const { createPgStore } = require('./lib/pg-store');
 const { verifyGoogleCredential } = require('./lib/google-auth');
 
 const ENV_PATH = path.join(__dirname, '.env');
@@ -55,8 +57,27 @@ function writeDB(data) {
   }
 }
 
+let store;
+
+if (process.env.DATABASE_URL) {
+  console.log('Using Neon PostgreSQL database');
+
+  const pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    max: 5,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 10000
+  });
+
+  store = createPgStore(pool);
+} else {
+  console.log('Using local JSON database');
+
+  store = createJsonStore({ readDB, writeDB });
+}
+
 const handleApi = createAuthApi({
-  store: createJsonStore({ readDB, writeDB }),
+  store,
   verifyGoogleCredential
 });
 
@@ -156,7 +177,7 @@ const server = http.createServer(async (req, res) => {
   });
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, '0.0.0.0', () => {
   console.log('=======================================================');
   console.log('StudyFlow server is running');
   console.log(`Web application: http://localhost:${PORT}`);
