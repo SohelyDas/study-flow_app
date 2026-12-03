@@ -1,30 +1,151 @@
 # StudyFlow
 
-StudyFlow is a student planner with email/Google authentication and saved study data.
+StudyFlow is a student planner web application with email/password authentication, Google sign-in support, and persistent study data.
 
-## Run locally
+**Live Website:** https://studyflow-avga.onrender.com
 
-1. Install Node.js 20 or newer.
-2. Run `npm install`.
-3. Run `npm start`.
-4. Open `http://localhost:3000`.
+## Features
 
-The local Node server serves both the app and its API. Local accounts are stored in `data/database.json`. Do not commit that file; it contains private account and session data. Opening the page with Live Server alone does not start the API.
+- Student study planner
+- Email and password authentication
+- Google authentication support
+- Saved user data
+- PostgreSQL database support using Neon
+- Local development with JSON database storage
 
-## Deploy on Vercel
+## Run Locally
 
-The repository includes Vercel serverless API routes under `api/`. Production account data is stored in PostgreSQL, not in the local JSON file.
+### Requirements
 
-1. Connect this repository to Vercel and deploy the project.
-2. Create a PostgreSQL database with a provider such as Neon.
-3. Add the provider's connection string as the `DATABASE_URL` environment variable in the Vercel project. Keep it secret; do not commit it.
-4. Redeploy after setting the environment variable.
-5. Open the Vercel website and test account creation.
+- Node.js 20 or newer
+- npm
 
-The API creates its tables automatically on first use. Without `DATABASE_URL`, API requests return a clear configuration error. Existing local JSON accounts are not automatically copied to PostgreSQL.
+### Installation
 
-To enable Google sign-in, also set `GOOGLE_CLIENT_ID` in the Vercel project environment.
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/SohelyDas/study-flow_app.git
+   ```
+
+2. Open the project directory:
+
+   ```bash
+   cd study-flow_app
+   ```
+
+3. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+4. Start the server:
+
+   ```bash
+   npm start
+   ```
+
+5. Open the application:
+
+   ```text
+   http://localhost:3000
+   ```
+
+The local Node.js server serves both the frontend and API.
+
+### Local Database
+
+By default, the application uses:
+
+```text
+data/database.json
+```
+
+Local accounts and sessions are stored in this file.
+
+Do not commit this file because it contains private account and session data.
+
+If `DATABASE_URL` is configured, the application uses PostgreSQL instead of the local JSON database.
+
+Opening the project with VS Code Live Server alone will not start the backend API.
+
+## Production Deployment — Render
+
+StudyFlow is deployed using **Render Web Services** with **Neon PostgreSQL** for persistent production database storage.
+
+**Live Application:** https://studyflow-avga.onrender.com
+
+### Deployment Configuration
+
+| Setting | Value |
+|---|---|
+| Hosting | Render |
+| Service Type | Web Service |
+| Runtime | Node.js |
+| Branch | `main` |
+| Build Command | `npm install` |
+| Start Command | `npm start` |
+| Database | Neon PostgreSQL |
+
+### Environment Variables
+
+Add the following environment variables in your Render dashboard under:
+
+**Your Web Service → Environment**
+
+| Variable | Description |
+|---|---|
+| `DATABASE_URL` | Neon PostgreSQL connection string |
+| `GOOGLE_CLIENT_ID` | Google OAuth client ID (if Google sign-in is enabled) |
+
+Keep all secrets private. Never commit database credentials, API keys, or `.env` files to GitHub.
+
+### Database Setup
+
+- The production application uses the existing Neon PostgreSQL database.
+- Database tables are created automatically when the application first accesses the database.
+- User accounts, sessions, and saved study data are stored in PostgreSQL.
+- Existing local JSON accounts are not automatically migrated to Neon.
+
+### Updating the Deployment
+
+Render can automatically deploy new changes when commits are pushed to the connected GitHub repository.
+
+```bash
+git add .
+git commit -m "Update StudyFlow"
+git push origin main
+```
+
+## Optional Deployment — Vercel
+
+The repository also includes Vercel serverless API routes under the `api/` directory.
+
+To deploy using Vercel:
+
+1. Import the GitHub repository into Vercel.
+2. Configure the `DATABASE_URL` environment variable.
+3. Add `GOOGLE_CLIENT_ID` if Google sign-in is enabled.
+4. Deploy the application.
+5. Test registration and login.
+
+Vercel production API routes use Neon PostgreSQL rather than the local JSON database.
 
 ## Tests
 
-Run `npm test` to test the authentication API routes without connecting to a database.
+Run the authentication API tests:
+
+```bash
+npm test
+```
+
+These tests do not require a live database connection.
+
+## Important Notes
+
+- Use Node.js 20 or newer.
+- Never commit `.env` or private database credentials.
+- Local development uses JSON storage unless `DATABASE_URL` is configured.
+- Production deployment uses Neon PostgreSQL.
+- Local JSON accounts are not automatically transferred to PostgreSQL.
